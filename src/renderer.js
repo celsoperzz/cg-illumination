@@ -115,6 +115,8 @@ class Renderer {
             // update models and lights here (if needed)
             // ...
 
+            // testing update to push
+
             // update uniforms in shader programs
             this.updateShaderUniforms(scene_idx, materials['illum_' + this.shading_alg]);
             this.updateShaderUniforms(scene_idx, materials['ground_' + this.shading_alg]);
