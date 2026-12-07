@@ -333,7 +333,7 @@ class Renderer {
         }
 
         // distance the light moves per keypress
-        const step = 0.1;
+        let step = 1.0;
 
         // move the selected light based on keyboard input
         switch (key.toLowerCase()) {
