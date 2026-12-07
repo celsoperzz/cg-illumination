@@ -301,6 +301,8 @@ class Renderer {
         console.log(idx);
         this.active_light = idx;
     }
+
+    
 }
 
 export { Renderer }
