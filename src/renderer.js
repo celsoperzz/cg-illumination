@@ -9,6 +9,7 @@ import { Color3, Color4 } from '@babylonjs/core/Maths/math.color';
 import { Vector2, Vector3 } from '@babylonjs/core/Maths/math.vector';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
 import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData';
+import { KeyboardEventTypes } from '@babylonjs/core/Events/keyboardEvents';
 
 const BASE_URL = import.meta.env.BASE_URL || '/';
 
@@ -37,7 +38,23 @@ class Renderer {
             scene.materials = material_callback(scene.scene);
             scene.ground_mesh = ground_mesh_callback(scene.scene, scene.ground_subdivisions);
             this['createScene'+ idx](idx);
+
+            // listen for keyboard input
+            scene.scene.onKeyboardObservable.add((keyboard_info) => {
+
+                // check if the current scene is active
+                if (idx === Number(this.active_scene)) {
+
+                    // check if a key was pressed
+                    if (keyboard_info.type === KeyboardEventTypes.KEYDOWN) {
+
+                        // call the keyboard light movement function
+                        this.keyboardLightMovement(keyboard_info.event.key);
+                    }
+                }
+            });
         });
+
     }
 
     // creates the camera, lights, ground, sphere, and box for scene 0
@@ -302,7 +319,56 @@ class Renderer {
         this.active_light = idx;
     }
 
-    
+    keyboardLightMovement(key) {
+
+        // get the current scene
+        let current_scene = this.scenes[this.active_scene];
+
+        // get the selected light
+        let light = current_scene.lights[this.active_light];
+
+        // check if the selected light exists
+        if (!light) {
+            return;
+        }
+
+        // distance the light moves per keypress
+        const step = 0.1;
+
+        // move the selected light based on keyboard input
+        switch (key.toLowerCase()) {
+
+            // translate negative x
+            case 'a':
+                light.position.x -= step;
+                break;
+
+            // translate positive x
+            case 'd':
+                light.position.x += step;
+                break;
+
+            // translate negative y
+            case 'f':
+                light.position.y -= step;
+                break;
+
+            // translate positive y
+            case 'r':
+                light.position.y += step;
+                break;
+
+            // translate negative z
+            case 'w':
+                light.position.z -= step;
+                break;
+
+            // translate positive z
+            case 's':
+                light.position.z += step;
+                break;
+        }
+    }
 }
 
 export { Renderer }
