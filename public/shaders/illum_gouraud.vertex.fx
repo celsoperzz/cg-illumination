@@ -44,12 +44,13 @@ void main() {
     // formula: v = normalize(camera_position - p)
     vec3 V = normalize(camera_position - world_position.xyz);
 
-    // only handles the first point light source
-    if (num_lights > 0) {
+    // add up every point light (max 8)
+    for (int i = 0; i < 8; i++) {
+        if (i >= num_lights) break;
 
         // calculate direction from vertex to light
         // formula: l = normalize(light_position - p)
-        vec3 L = normalize(light_positions[0] - world_position.xyz);
+        vec3 L = normalize(light_positions[i] - world_position.xyz);
 
         // calculate the reflected light direction
         // formula: r = 2 * dot(n, l) * n - l
@@ -58,7 +59,7 @@ void main() {
         // calculate diffuse illumination
         // formula: id = ip * max(dot(n, l), 0)
         float diffuse = max(dot(N, L), 0.0);
-        diffuse_illum = light_colors[0] * diffuse;
+        diffuse_illum += light_colors[i] * diffuse;
 
         // only calculate specular illumination when
         // the surface is facing the light
@@ -68,12 +69,12 @@ void main() {
             // formula: is = ip * max(dot(r, v), 0)^shininess
             float specular = pow(max(dot(R, V), 0.0),mat_shininess);
 
-            specular_illum = light_colors[0] * specular;
+            specular_illum += light_colors[i] * specular;
         }
     }
 
     // Pass vertex texcoord onto the fragment shader
-    model_uv = uv;
+    model_uv = uv * texture_scale;
 
     // Transform and project vertex from 3D world-space to 2D screen-space
     gl_Position = projection * view * world * vec4(position, 1.0);
